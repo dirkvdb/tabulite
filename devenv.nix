@@ -6,7 +6,7 @@ in
   languages.rust = {
     enable = true;
     channel = "stable";
-    version = "1.98.1";
+    version = "1.100.1";
     components = [
       "rustc"
       "cargo"
@@ -31,9 +31,9 @@ in
       fontconfig.dev
       vulkan-headers
       libxkbcommon
-      xorg.libxcb
+      libxcb
     ]
-    ++ lib.optionals pkgs.stdenv.isDarwin [
+    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       apple-sdk_15
     ];
 
@@ -46,11 +46,11 @@ in
     DUCKDB_LIB_DIR = "${duckdb.lib}/lib";
     DUCKDB_INCLUDE_DIR = "${duckdb.dev}/include";
   }
-  // lib.optionalAttrs pkgs.stdenv.isLinux {
+  // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
     LD_LIBRARY_PATH = lib.makeLibraryPath [
       pkgs.wayland
       pkgs.libxkbcommon
-      pkgs.xorg.libxcb
+      pkgs.libxcb
       pkgs.vulkan-loader
       duckdb.lib
     ];

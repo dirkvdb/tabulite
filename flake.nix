@@ -2,7 +2,7 @@
   description = "tabulite";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-utils.url = "github:numtide/flake-utils";
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
@@ -24,7 +24,7 @@
           inherit system;
           overlays = [ rust-overlay.overlays.default ];
         };
-        rustToolchain = pkgs.rust-bin.stable."1.98.1".default;
+        rustToolchain = pkgs.rust-bin.stable."1.99.0".default;
         rustPlatform = pkgs.makeRustPlatform {
           cargo = rustToolchain;
           rustc = rustToolchain;
@@ -43,7 +43,7 @@
             fontconfig.dev
             vulkan-headers
           ]
-          ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [ pkgs.apple-sdk_15 ];
+          ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.apple-sdk_15 ];
       in
       {
         packages = {
@@ -64,7 +64,7 @@
               duckdb.dev
             ]
             ++ buildDeps
-            ++ pkgs.lib.optionals pkgs.stdenv.isLinux linuxRuntimeDeps;
+            ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux linuxRuntimeDeps;
             DUCKDB_LIB_DIR = "${duckdb.lib}/lib";
             DUCKDB_INCLUDE_DIR = "${duckdb.dev}/include";
 
@@ -74,7 +74,7 @@
               }/bin/python3 scripts/generate-test-data.py
             '';
 
-            postFixup = pkgs.lib.optionalString pkgs.stdenv.isLinux ''
+            postFixup = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
               wrapProgram $out/bin/tabulite \
                 --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath (linuxRuntimeDeps ++ [ duckdb.lib ])}
             '';
